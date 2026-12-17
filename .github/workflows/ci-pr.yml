@@ -1,0 +1,24 @@
+name: ci-pr
+# Builds and tests every pull request into a release branch, so the factory's
+# "Automated tests pass" gate has a real result to read from the PR.
+on:
+  pull_request:
+    branches: ['release/**']
+  push:
+    branches: ['factory/**']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
