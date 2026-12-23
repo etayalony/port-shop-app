@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { listProducts, getProduct, listCategories, productImage, productImageAlt, PLACEHOLDER_IMAGE } from './index.js'
+import { listProducts, getProduct, listCategories, productImage, productImageAlt, PLACEHOLDER_IMAGE, LOW_STOCK_THRESHOLD, isLowStock } from './index.js'
 
 const PUBLIC = join(fileURLToPath(import.meta.url), '..', '..', '..', '..', 'public')
 const MAX_IMAGE_BYTES = 150 * 1024
@@ -72,4 +72,29 @@ test('productImage falls back to the placeholder when a product has no image', (
 test('productImageAlt is empty when the product has no image of its own', () => {
   assert.equal(productImageAlt(getProduct(6)), getProduct(6).imageAlt)
   assert.equal(productImageAlt({ id: 99, name: 'No Photo' }), '')
+})
+
+test('isLowStock is true for stock 0 to the threshold', () => {
+  assert.equal(LOW_STOCK_THRESHOLD, 5)
+  for (const stock of [0, 1, 5]) assert.equal(isLowStock({ id: 99, stock }), true, `stock ${stock}`)
+})
+
+test('isLowStock is false above the threshold', () => {
+  for (const stock of [6, 7, 100]) assert.equal(isLowStock({ id: 99, stock }), false, `stock ${stock}`)
+})
+
+test('isLowStock is false when stock is missing, and for a missing product', () => {
+  assert.equal(isLowStock({ id: 99 }), false)
+  assert.equal(isLowStock({ id: 99, stock: undefined }), false)
+  assert.equal(isLowStock({ id: 99, stock: null }), false)
+  assert.equal(isLowStock(undefined), false)
+  assert.equal(isLowStock(null), false)
+})
+
+test('catalog has low stock, well stocked and no-stock products', () => {
+  const all = listProducts()
+  assert.ok(all.some(isLowStock))
+  assert.ok(all.some((p) => typeof p.stock === 'number' && !isLowStock(p)))
+  assert.ok(all.some((p) => p.stock === undefined))
+  for (const p of all) assert.ok(p.stock === undefined || (Number.isInteger(p.stock) && p.stock >= 0), `${p.name} stock`)
 })

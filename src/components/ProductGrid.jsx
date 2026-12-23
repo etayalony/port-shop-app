@@ -1,4 +1,5 @@
 import { money } from '../services/pricing/index.js'
+import { isLowStock } from '../services/catalog/index.js'
 import Button from '../design/Button.jsx'
 import Label from '../design/Label.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -30,7 +31,10 @@ export default function ProductGrid({ products, onAdd }) {
             <article className="ds-card card" key={p.id}>
               <ProductImage product={p} />
               <div className="card-body">
-                <Label hue={hue}>{p.category}</Label>
+                <div className="card-labels">
+                  <Label hue={hue}>{p.category}</Label>
+                  {isLowStock(p) && <Label hue="red">Low stock</Label>}
+                </div>
                 <h3 title={p.name}>{p.name}</h3>
                 <p className="price">{money(p.price)}</p>
               </div>

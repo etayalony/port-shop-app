@@ -96,7 +96,8 @@ h1, h2, h3 { font-weight: 500; }
 /* Product photos: a fixed 4:3 box, so nothing shifts while they load. */
 .product-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--anchor-background-dim2); }
 .card-body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.card-body .ds-label { align-self: flex-start; margin-bottom: var(--space-1); }
+.card-body .ds-label { align-self: flex-start; }
+.card-labels { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-1); }
 .card h3 { font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .price { color: var(--anchor-text-medium); font-variant-numeric: tabular-nums; }
 .card .ds-button { margin-top: auto; width: 100%; }
