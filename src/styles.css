@@ -95,6 +95,12 @@ h1, h2, h3 { font-weight: 500; }
 .card:hover { border-color: var(--anchor-border-high); }
 /* Product photos: a fixed 4:3 box, so nothing shifts while they load. */
 .product-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--anchor-background-dim2); }
+.card-media { position: relative; }
+.new-badge {
+  position: absolute; top: var(--space-2); left: var(--space-2); display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2);
+  border-radius: var(--radius-full); border: 1px solid var(--anchor-border-medium); background: var(--anchor-background-primary);
+  color: var(--anchor-text-high); font-size: var(--text-xs); font-weight: 500; line-height: 1;
+}
 .card-body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .card-body .ds-label { align-self: flex-start; margin-bottom: var(--space-1); }
 .card h3 { font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

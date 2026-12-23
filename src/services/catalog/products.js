@@ -1,4 +1,5 @@
 // 16 hardcoded products. Prices are in dollars.
+// isNew: true marks a recent arrival; the storefront shows a "New" badge on it. Omitted means not new.
 // image: path relative to the site root (resolve it with the app's base URL), a 600x450 JPEG in public/images/products/.
 // imageAlt: describes the photo. credit: who took it and under which licence (full list: public/images/CREDITS.md).
 const UNSPLASH_LICENSE = 'Unsplash License'
@@ -18,7 +19,7 @@ export const products = [
     credit: unsplash('Joan Tran', 'https://unsplash.com/@joanofarts', 'https://unsplash.com/photos/green-bottle-on-white-table-reEySFadyJQ'),
   },
   {
-    id: 3, name: 'Wireless Earbuds', price: 79.99, category: 'Audio',
+    id: 3, name: 'Wireless Earbuds', price: 79.99, category: 'Audio', isNew: true,
     image: 'images/products/wireless-earbuds.jpg',
     imageAlt: 'White wireless earbuds and charging case on a blue surface',
     credit: unsplash('John M. Smit', 'https://unsplash.com/@john_smit', 'https://unsplash.com/photos/white-apple-airpods-charging-case-Mc5EwlPC3zA'),
@@ -66,7 +67,7 @@ export const products = [
     credit: unsplash('Kiran CK', 'https://unsplash.com/@kiranck123', 'https://unsplash.com/photos/black-framed-sunglasses-on-white-surface-lSl94SZHRgA'),
   },
   {
-    id: 11, name: 'Bluetooth Speaker', price: 59.0, category: 'Audio',
+    id: 11, name: 'Bluetooth Speaker', price: 59.0, category: 'Audio', isNew: true,
     image: 'images/products/bluetooth-speaker.jpg',
     imageAlt: 'Small white portable Bluetooth speaker with a leather strap on a wooden table',
     credit: unsplash('Nicolas J Leclercq', 'https://unsplash.com/@nicolasjleclercq', 'https://unsplash.com/photos/white-and-silver-portable-speaker-on-brown-wooden-table-gbG65gRAGx4'),
@@ -84,7 +85,7 @@ export const products = [
     credit: unsplash('Galina N', 'https://unsplash.com/@galina88', 'https://unsplash.com/photos/green-succulent-in-teal-ceramic-vase-miziNqvJx5M'),
   },
   {
-    id: 14, name: 'Mechanical Keyboard', price: 89.0, category: 'Tech',
+    id: 14, name: 'Mechanical Keyboard', price: 89.0, category: 'Tech', isNew: true,
     image: 'images/products/mechanical-keyboard.jpg',
     imageAlt: 'Compact black mechanical keyboard with a red accent key on a light surface',
     credit: unsplash('Martin Garrido', 'https://unsplash.com/@martingarrido', 'https://unsplash.com/photos/black-computer-keyboard-on-white-table-cVUPic1cbd4'),

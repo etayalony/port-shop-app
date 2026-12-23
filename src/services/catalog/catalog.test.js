@@ -73,3 +73,20 @@ test('productImageAlt is empty when the product has no image of its own', () => 
   assert.equal(productImageAlt(getProduct(6)), getProduct(6).imageAlt)
   assert.equal(productImageAlt({ id: 99, name: 'No Photo' }), '')
 })
+
+test('exactly 3 products are flagged isNew and the rest are not', () => {
+  const all = listProducts()
+  const flagged = all.filter((p) => p.isNew === true)
+  assert.equal(flagged.length, 3)
+  assert.equal(all.filter((p) => !p.isNew).length, 13)
+})
+
+test('isNew is only ever true or absent', () => {
+  for (const p of listProducts()) {
+    assert.ok(p.isNew === undefined || p.isNew === true, `${p.name} has an invalid isNew`)
+  }
+})
+
+test('flagging products as new keeps the product order', () => {
+  assert.deepEqual(listProducts().map((p) => p.id), Array.from({ length: 16 }, (_, i) => i + 1))
+})

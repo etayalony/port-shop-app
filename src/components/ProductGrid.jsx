@@ -28,7 +28,14 @@ export default function ProductGrid({ products, onAdd }) {
           const hue = CATEGORY_HUE[p.category] ?? 'grey'
           return (
             <article className="ds-card card" key={p.id}>
-              <ProductImage product={p} />
+              <div className="card-media">
+                <ProductImage product={p} />
+                {p.isNew === true && (
+                  <span className="new-badge" aria-label="New product">
+                    New
+                  </span>
+                )}
+              </div>
               <div className="card-body">
                 <Label hue={hue}>{p.category}</Label>
                 <h3 title={p.name}>{p.name}</h3>
