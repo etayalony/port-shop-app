@@ -1,5 +1,5 @@
 name: pr-preview
-# Per-work-item previews on GitHub Pages (https://port-demo.github.io/factory-demo/), so many people can run the
+# Per-work-item previews on GitHub Pages (https://etayalony.github.io/port-shop-app/), so many people can run the
 # factory line at once without touching each other:
 #
 #   main (the baseline, never changes)
@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SITE_URL: https://port-demo.github.io/factory-demo/
+  SITE_URL: https://etayalony.github.io/port-shop-app/
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -73,7 +73,7 @@ jobs:
         if: github.event.action != 'closed'
         run: |
           npm ci
-          npx vite build --base "/factory-demo/pr-$PR/"
+          npx vite build --base "/port-shop-app/pr-$PR/"
 
       - name: Publish pr-${{ env.PR }}/
         if: github.event.action != 'closed'
@@ -118,7 +118,7 @@ jobs:
         run: |
           dir="release-${GITHUB_REF_NAME#release/}"
           npm ci
-          npx vite build --base "/factory-demo/$dir/"
+          npx vite build --base "/port-shop-app/$dir/"
           scripts/publish-preview.sh "$dir" dist "Publish $GITHUB_REF_NAME ($GITHUB_SHA)"
           echo "### Published ${SITE_URL}$dir/" >> "$GITHUB_STEP_SUMMARY"
 
@@ -134,6 +134,6 @@ jobs:
       - name: Build and publish main/
         run: |
           npm ci
-          npx vite build --base "/factory-demo/main/"
+          npx vite build --base "/port-shop-app/main/"
           scripts/publish-preview.sh main dist "Publish main ($GITHUB_SHA)"
           echo "### Published ${SITE_URL}main/" >> "$GITHUB_STEP_SUMMARY"
