@@ -229,7 +229,7 @@
         "port-shop-commerce"
       ],
       "properties": {
-        "description": "lineItems, subtotal, shipping, total, freeShippingProgress, money: turns a cart into money. Flat $7.99 shipping, free at $75.00.",
+        "description": "lineItems, subtotal, shipping, total, freeShippingProgress, money: turns a cart into money. Flat $7.99 shipping, free at $50.00.",
         "status": "Active",
         "visibility": "Internal",
         "pii_data_source": false

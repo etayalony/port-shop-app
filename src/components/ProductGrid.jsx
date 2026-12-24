@@ -1,4 +1,4 @@
-import { money } from '../services/pricing/index.js'
+import { money, qualifiesForFreeShipping } from '../services/pricing/index.js'
 import Button from '../design/Button.jsx'
 import Label from '../design/Label.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -33,6 +33,7 @@ export default function ProductGrid({ products, onAdd }) {
                 <Label hue={hue}>{p.category}</Label>
                 <h3 title={p.name}>{p.name}</h3>
                 <p className="price">{money(p.price)}</p>
+                {qualifiesForFreeShipping(p.price) && <p className="free-shipping">Free shipping</p>}
               </div>
               <Button variant="contained" onClick={() => onAdd(p.id)}>
                 Add to cart
