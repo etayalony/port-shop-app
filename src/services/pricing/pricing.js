@@ -1,7 +1,7 @@
 import { getProduct } from '../catalog/index.js'
 
 export const SHIPPING_FLAT = 7.99
-export const FREE_SHIPPING_THRESHOLD = 75
+export const FREE_SHIPPING_THRESHOLD = 50
 
 // Scale shared by cents-per-dollar and percent-of-full.
 const SCALE = 100
@@ -17,6 +17,9 @@ export function lineItems(cart) {
 export function subtotal(cart) {
   return lineItems(cart).reduce((sum, l) => sum + l.total, 0)
 }
+
+// True when a single price (e.g. a product card) is at or above the free-shipping threshold. Cents-safe.
+export const qualifiesForFreeShipping = (price) => toCents(price) >= toCents(FREE_SHIPPING_THRESHOLD)
 
 // Cents-safe progress towards free shipping. Percent is clamped to 0-100.
 export function freeShippingProgress(cart) {

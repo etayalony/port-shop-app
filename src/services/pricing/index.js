@@ -5,6 +5,7 @@ export {
   lineItems,
   subtotal,
   freeShippingProgress,
+  qualifiesForFreeShipping,
   shipping,
   total,
   money,
