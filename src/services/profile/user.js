@@ -4,4 +4,5 @@ export const user = {
   name: 'Alex Rivera',
   email: 'alex@example.com',
   address: '42 Market St, Springfield',
+  city: 'Springfield',
 }

@@ -8,6 +8,7 @@ import {
   freeShippingProgress,
   FREE_SHIPPING_THRESHOLD,
 } from '../services/pricing/index.js'
+import { getDeliveryAddress } from '../services/profile/index.js'
 import Button from '../design/Button.jsx'
 import ProgressBar from '../design/ProgressBar.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -15,6 +16,7 @@ import ProductImage from './ProductImage.jsx'
 export default function Cart({ cart, setCart }) {
   const items = lineItems(cart)
   const { remaining, percent, unlocked } = freeShippingProgress(cart)
+  const address = getDeliveryAddress()
 
   return (
     <aside className="ds-card cart" id="cart">
@@ -56,6 +58,9 @@ export default function Cart({ cart, setCart }) {
       <div className="row"><span>Subtotal</span><span>{money(subtotal(cart))}</span></div>
       <div className="row"><span>Shipping</span><span>{money(shipping(cart))}</span></div>
       <div className="row total"><span>Total</span><span>{money(total(cart))}</span></div>
+      {items.length > 0 && address && (
+        <p className="cart-address">{address.name}, {address.city}</p>
+      )}
     </aside>
   )
 }
