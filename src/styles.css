@@ -114,6 +114,7 @@ h1, h2, h3 { font-weight: 500; }
 .line > span:last-child, .row > span:last-child { font-variant-numeric: tabular-nums; }
 .qty { display: inline-flex; gap: var(--space-2); align-items: center; font-variant-numeric: tabular-nums; }
 .row { color: var(--anchor-text-medium); }
+.cart-address { margin: var(--space-2) 0 0; color: var(--anchor-text-medium); }
 .total { font-weight: 500; font-size: var(--text-base); color: var(--anchor-text-high); }
 
 /* Free-shipping tracker */
