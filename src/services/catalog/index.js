@@ -34,5 +34,11 @@ export const sortProducts = (items, sort) => {
 export const ALL_CATEGORIES = 'All'
 export const filterByCategory = (category, items = products) =>
   listCategories().includes(category) ? items.filter((p) => p.category === category) : items
+// "Showing 3 products in Shoes". No category suffix for 'All', empty or unknown; "1 product" is singular.
+export const productCountLabel = (count, category) => {
+  const noun = count === 1 ? 'product' : 'products'
+  const suffix = listCategories().includes(category) ? ` in ${category}` : ''
+  return `Showing ${count} ${noun}${suffix}`
+}
 export const productImage = (product) => product?.image || PLACEHOLDER_IMAGE
 export const productImageAlt = (product) => (product?.image && product.imageAlt) || ''
