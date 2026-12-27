@@ -1,5 +1,5 @@
 import { money } from '../services/pricing/index.js'
-import { SORT_OPTIONS } from '../services/catalog/index.js'
+import { SORT_OPTIONS, productCountLabel } from '../services/catalog/index.js'
 import Button from '../design/Button.jsx'
 import Label from '../design/Label.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -22,7 +22,7 @@ export default function ProductGrid({ products, categories, category, onCategory
     <section>
       <div className="section-head">
         <h2>Products</h2>
-        <p>{products.length} items</p>
+        <p>{productCountLabel(products.length, category)}</p>
       </div>
       <div className="chips" role="group" aria-label="Filter by category">
         {categories.map((c) => (
