@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  listProducts, sortProducts, normalizeSort, DEFAULT_SORT, listCategories, filterByCategory, ALL_CATEGORIES,
+  sortProducts, normalizeSort, DEFAULT_SORT, listCategories, filterByCategory, ALL_CATEGORIES,
 } from './services/catalog/index.js'
 import { getCurrentUser } from './services/profile/index.js'
 import { loadCart, addToCart, itemCount } from './services/cart/index.js'
