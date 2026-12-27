@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { listProducts, getProduct, listCategories, productImage, productImageAlt, PLACEHOLDER_IMAGE } from './index.js'
+import {
+  listProducts, getProduct, listCategories, productImage, productImageAlt, PLACEHOLDER_IMAGE,
+  sortProducts, normalizeSort, SORT_OPTIONS, DEFAULT_SORT,
+} from './index.js'
 
 const PUBLIC = join(fileURLToPath(import.meta.url), '..', '..', '..', '..', 'public')
 const MAX_IMAGE_BYTES = 150 * 1024
@@ -72,4 +75,56 @@ test('productImage falls back to the placeholder when a product has no image', (
 test('productImageAlt is empty when the product has no image of its own', () => {
   assert.equal(productImageAlt(getProduct(6)), getProduct(6).imageAlt)
   assert.equal(productImageAlt({ id: 99, name: 'No Photo' }), '')
+})
+
+const SAMPLE = [
+  { id: 1, price: 20 },
+  { id: 2, price: 10 },
+  { id: 3, price: 20 },
+  { id: 4, price: 5 },
+  { id: 5, price: 10 },
+]
+const ids = (list) => list.map((p) => p.id)
+
+test('sort options are featured, price-asc and price-desc, with featured as the default', () => {
+  assert.deepEqual(SORT_OPTIONS.map((o) => o.value), ['featured', 'price-asc', 'price-desc'])
+  assert.equal(DEFAULT_SORT, 'featured')
+})
+
+test('sortProducts featured keeps the catalog order', () => {
+  assert.deepEqual(ids(sortProducts(SAMPLE, 'featured')), [1, 2, 3, 4, 5])
+})
+
+test('sortProducts price-asc orders cheapest first, ties keep catalog order', () => {
+  assert.deepEqual(ids(sortProducts(SAMPLE, 'price-asc')), [4, 2, 5, 1, 3])
+})
+
+test('sortProducts price-desc orders dearest first, ties keep catalog order', () => {
+  assert.deepEqual(ids(sortProducts(SAMPLE, 'price-desc')), [1, 3, 2, 5, 4])
+})
+
+test('sortProducts falls back to featured for an unknown or missing value', () => {
+  for (const bad of ['rating', '', undefined, null, 'PRICE-ASC', 42]) {
+    assert.deepEqual(ids(sortProducts(SAMPLE, bad)), [1, 2, 3, 4, 5])
+  }
+  assert.equal(normalizeSort('rating'), 'featured')
+  assert.equal(normalizeSort('price-asc'), 'price-asc')
+})
+
+test('sortProducts returns a new array and does not mutate its input or the catalog', () => {
+  const before = ids(listProducts())
+  const input = [...SAMPLE]
+  assert.notEqual(sortProducts(input, 'featured'), input)
+  sortProducts(input, 'price-asc')
+  assert.deepEqual(input, SAMPLE)
+  sortProducts(listProducts(), 'price-desc')
+  assert.deepEqual(ids(listProducts()), before)
+})
+
+test('sortProducts orders the real catalog by price in both directions', () => {
+  const asc = sortProducts(listProducts(), 'price-asc').map((p) => p.price)
+  const desc = sortProducts(listProducts(), 'price-desc').map((p) => p.price)
+  assert.deepEqual(asc, [...asc].sort((a, b) => a - b))
+  assert.deepEqual(desc, [...asc].reverse())
+  assert.equal(asc.length, 16)
 })

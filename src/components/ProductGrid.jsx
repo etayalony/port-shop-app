@@ -1,4 +1,5 @@
 import { money } from '../services/pricing/index.js'
+import { SORT_OPTIONS } from '../services/catalog/index.js'
 import Button from '../design/Button.jsx'
 import Label from '../design/Label.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -16,12 +17,20 @@ const CATEGORY_HUE = {
   Accessories: 'brown',
 }
 
-export default function ProductGrid({ products, onAdd }) {
+export default function ProductGrid({ products, sort, onSortChange, onAdd }) {
   return (
     <section>
       <div className="section-head">
         <h2>Products</h2>
         <p>{products.length} items</p>
+      </div>
+      <div className="sort-bar">
+        <label htmlFor="sort-select">Sort by</label>
+        <select id="sort-select" className="sort-select" value={sort} onChange={(e) => onSortChange(e.target.value)}>
+          {SORT_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
       </div>
       <div className="grid">
         {products.map((p) => {
