@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { listProducts } from './services/catalog/index.js'
+import { useEffect, useState } from 'react'
+import { listCategories, filterByCategory, ALL_CATEGORIES } from './services/catalog/index.js'
 import { getCurrentUser } from './services/profile/index.js'
 import { loadCart, addToCart, itemCount } from './services/cart/index.js'
 import { FREE_SHIPPING_THRESHOLD, money } from './services/pricing/index.js'
@@ -9,10 +9,31 @@ import ProductGrid from './components/ProductGrid.jsx'
 import Cart from './components/Cart.jsx'
 import LiveBadge from './components/LiveBadge.jsx'
 
+// The category in `?category=`. Unknown or missing values mean All.
+const readCategory = () => {
+  const value = new URLSearchParams(window.location.search).get('category')
+  return listCategories().includes(value) ? value : ALL_CATEGORIES
+}
+
 export default function App() {
   const user = getCurrentUser()
   const [cart, setCart] = useState(loadCart)
   const count = itemCount(cart)
+  const [category, setCategory] = useState(readCategory)
+
+  useEffect(() => {
+    const onPopState = () => setCategory(readCategory())
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const selectCategory = (next) => {
+    const url = new URL(window.location.href)
+    if (next === ALL_CATEGORIES) url.searchParams.delete('category')
+    else url.searchParams.set('category', next)
+    window.history.replaceState(null, '', url)
+    setCategory(next)
+  }
 
   return (
     <div className="app">
@@ -40,7 +61,13 @@ export default function App() {
         Free shipping on orders over <strong>{money(FREE_SHIPPING_THRESHOLD)}</strong>
       </p>
       <main className="layout">
-        <ProductGrid products={listProducts()} onAdd={(id) => setCart((c) => addToCart(c, id))} />
+        <ProductGrid
+          products={filterByCategory(category)}
+          categories={[ALL_CATEGORIES, ...listCategories()]}
+          category={category}
+          onCategory={selectCategory}
+          onAdd={(id) => setCart((c) => addToCart(c, id))}
+        />
         <Cart cart={cart} setCart={setCart} />
       </main>
     </div>
