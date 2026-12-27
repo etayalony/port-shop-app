@@ -30,12 +30,38 @@ export function freeShippingProgress(cart) {
   }
 }
 
-export function shipping(cart) {
-  return cart.length === 0 || freeShippingProgress(cart).unlocked ? 0 : SHIPPING_FLAT
+// Promo codes. The only place discount rules live. Codes stack.
+export const PROMO_CODES = {
+  WELCOME10: { percentOff: 10 },
+  FREESHIP: { freeShipping: true },
+}
+export const PROMO_ERROR = 'Promo code not recognised'
+
+const normalizeCode = (code) => String(code ?? '').trim().toUpperCase()
+const rulesOf = (codes) => codes.map((c) => PROMO_CODES[c]).filter(Boolean)
+
+// Try to apply a code to the list of applied codes. Never mutates, and an unknown
+// code returns the same codes with an error. Case and surrounding spaces are ignored.
+export function applyPromoCode(codes, input) {
+  const code = normalizeCode(input)
+  if (!Object.hasOwn(PROMO_CODES, code)) return { ok: false, codes, error: PROMO_ERROR }
+  return { ok: true, codes: codes.includes(code) ? codes : [...codes, code], error: null }
 }
 
-export function total(cart) {
-  return subtotal(cart) + shipping(cart)
+// Money taken off the items, in dollars, rounded to the cent. Not off shipping.
+export function discount(cart, codes = []) {
+  const percent = rulesOf(codes).reduce((sum, r) => sum + (r.percentOff ?? 0), 0)
+  return Math.round((toCents(subtotal(cart)) * Math.min(percent, SCALE)) / SCALE) / SCALE
+}
+
+// The free-shipping threshold uses the subtotal before any discount.
+export function shipping(cart, codes = []) {
+  if (cart.length === 0 || rulesOf(codes).some((r) => r.freeShipping)) return 0
+  return freeShippingProgress(cart).unlocked ? 0 : SHIPPING_FLAT
+}
+
+export function total(cart, codes = []) {
+  return (toCents(subtotal(cart)) - toCents(discount(cart, codes)) + toCents(shipping(cart, codes))) / SCALE
 }
 
 export const money = (n) => `$${n.toFixed(2)}`

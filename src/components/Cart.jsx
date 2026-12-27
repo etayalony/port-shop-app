@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { setQty } from '../services/cart/index.js'
 import {
   lineItems,
   subtotal,
+  discount,
+  applyPromoCode,
   shipping,
   total,
   money,
@@ -12,9 +15,22 @@ import Button from '../design/Button.jsx'
 import ProgressBar from '../design/ProgressBar.jsx'
 import ProductImage from './ProductImage.jsx'
 
-export default function Cart({ cart, setCart }) {
+export default function Cart({ cart, setCart, promoCodes, setPromoCodes }) {
+  const [promoInput, setPromoInput] = useState('')
+  const [promoError, setPromoError] = useState(null)
   const items = lineItems(cart)
   const { remaining, percent, unlocked } = freeShippingProgress(cart)
+  const off = discount(cart, promoCodes)
+
+  const onApplyPromo = (e) => {
+    e.preventDefault()
+    const result = applyPromoCode(promoCodes, promoInput)
+    setPromoError(result.error)
+    if (result.ok) {
+      setPromoCodes(result.codes)
+      setPromoInput('')
+    }
+  }
 
   return (
     <aside className="ds-card cart" id="cart">
@@ -53,9 +69,29 @@ export default function Cart({ cart, setCart }) {
         </div>
       )}
       <hr />
+      <form className="promo-form" onSubmit={onApplyPromo}>
+        <label className="promo-label" htmlFor="promo-code">Promo code</label>
+        <div className="promo-field">
+          <input
+            id="promo-code"
+            className="promo-input"
+            type="text"
+            autoComplete="off"
+            value={promoInput}
+            onChange={(e) => setPromoInput(e.target.value)}
+            aria-invalid={promoError ? 'true' : undefined}
+            aria-describedby={promoError ? 'promo-error' : undefined}
+          />
+          <Button type="submit" size="small">Apply</Button>
+        </div>
+        {promoError && <p className="promo-error" id="promo-error" role="alert">{promoError}</p>}
+        {promoCodes.length > 0 && <p className="promo-applied">Applied: {promoCodes.join(', ')}</p>}
+      </form>
+      <hr />
       <div className="row"><span>Subtotal</span><span>{money(subtotal(cart))}</span></div>
-      <div className="row"><span>Shipping</span><span>{money(shipping(cart))}</span></div>
-      <div className="row total"><span>Total</span><span>{money(total(cart))}</span></div>
+      {off > 0 && <div className="row discount"><span>Discount</span><span>−{money(off)}</span></div>}
+      <div className="row"><span>Shipping</span><span>{money(shipping(cart, promoCodes))}</span></div>
+      <div className="row total"><span>Total</span><span>{money(total(cart, promoCodes))}</span></div>
     </aside>
   )
 }

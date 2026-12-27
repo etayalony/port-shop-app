@@ -12,6 +12,7 @@ import LiveBadge from './components/LiveBadge.jsx'
 export default function App() {
   const user = getCurrentUser()
   const [cart, setCart] = useState(loadCart)
+  const [promoCodes, setPromoCodes] = useState([])
   const count = itemCount(cart)
 
   return (
@@ -41,7 +42,7 @@ export default function App() {
       </p>
       <main className="layout">
         <ProductGrid products={listProducts()} onAdd={(id) => setCart((c) => addToCart(c, id))} />
-        <Cart cart={cart} setCart={setCart} />
+        <Cart cart={cart} setCart={setCart} promoCodes={promoCodes} setPromoCodes={setPromoCodes} />
       </main>
     </div>
   )
