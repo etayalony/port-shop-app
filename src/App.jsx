@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { listProducts } from './services/catalog/index.js'
+import { useEffect, useState } from 'react'
+import { listProducts, sortProducts, normalizeSort, DEFAULT_SORT } from './services/catalog/index.js'
 import { getCurrentUser } from './services/profile/index.js'
 import { loadCart, addToCart, itemCount } from './services/cart/index.js'
 import { FREE_SHIPPING_THRESHOLD, money } from './services/pricing/index.js'
@@ -9,11 +9,29 @@ import ProductGrid from './components/ProductGrid.jsx'
 import Cart from './components/Cart.jsx'
 import LiveBadge from './components/LiveBadge.jsx'
 
+const readSort = () => normalizeSort(new URLSearchParams(window.location.search).get('sort'))
+
 export default function App() {
   const user = getCurrentUser()
   const [cart, setCart] = useState(loadCart)
   const [promoCodes, setPromoCodes] = useState([])
   const count = itemCount(cart)
+  const [sort, setSort] = useState(readSort)
+
+  useEffect(() => {
+    const onPop = () => setSort(readSort())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  const changeSort = (next) => {
+    const value = normalizeSort(next)
+    const url = new URL(window.location.href)
+    if (value === DEFAULT_SORT) url.searchParams.delete('sort')
+    else url.searchParams.set('sort', value)
+    window.history.replaceState(null, '', url)
+    setSort(value)
+  }
 
   return (
     <div className="app">
@@ -41,7 +59,12 @@ export default function App() {
         Free shipping on orders over <strong>{money(FREE_SHIPPING_THRESHOLD)}</strong>
       </p>
       <main className="layout">
-        <ProductGrid products={listProducts()} onAdd={(id) => setCart((c) => addToCart(c, id))} />
+        <ProductGrid
+          products={sortProducts(listProducts(), sort)}
+          sort={sort}
+          onSortChange={changeSort}
+          onAdd={(id) => setCart((c) => addToCart(c, id))}
+        />
         <Cart cart={cart} setCart={setCart} promoCodes={promoCodes} setPromoCodes={setPromoCodes} />
       </main>
     </div>
