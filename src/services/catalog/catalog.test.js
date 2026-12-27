@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   listProducts, getProduct, listCategories, filterByCategory, ALL_CATEGORIES, productImage, productImageAlt, PLACEHOLDER_IMAGE,
-  sortProducts, normalizeSort, SORT_OPTIONS, DEFAULT_SORT,
+  sortProducts, normalizeSort, SORT_OPTIONS, DEFAULT_SORT, productCountLabel,
 } from './index.js'
 
 const PUBLIC = join(fileURLToPath(import.meta.url), '..', '..', '..', '..', 'public')
@@ -159,5 +159,31 @@ test('filterByCategory keeps the order of its input, so it combines with a sort'
     const result = filterByCategory(category, sorted)
     const expected = category === ALL_CATEGORIES ? sorted : sorted.filter((p) => p.category === category)
     assert.deepEqual(result.map((p) => p.id), expected.map((p) => p.id))
+  }
+})
+
+test('productCountLabel: all categories, no suffix', () => {
+  assert.equal(productCountLabel(listProducts().length, ALL_CATEGORIES), 'Showing 16 products')
+  assert.equal(productCountLabel(5), 'Showing 5 products')
+  assert.equal(productCountLabel(5, 'Nope'), 'Showing 5 products')
+})
+
+test('productCountLabel: category adds the suffix and matches the filtered count', () => {
+  const category = listCategories()[0]
+  const n = filterByCategory(category).length
+  assert.equal(productCountLabel(n, category), `Showing ${n} ${n === 1 ? 'product' : 'products'} in ${category}`)
+  assert.equal(productCountLabel(3, 'Apparel'), 'Showing 3 products in Apparel')
+})
+
+test('productCountLabel: singular for one, plural for zero', () => {
+  assert.equal(productCountLabel(1, ALL_CATEGORIES), 'Showing 1 product')
+  assert.equal(productCountLabel(1, 'Apparel'), 'Showing 1 product in Apparel')
+  assert.equal(productCountLabel(0, ALL_CATEGORIES), 'Showing 0 products')
+})
+
+test('productCountLabel does not depend on sort order', () => {
+  const items = filterByCategory('Apparel')
+  for (const o of SORT_OPTIONS) {
+    assert.equal(productCountLabel(sortProducts(items, o.value).length, 'Apparel'), productCountLabel(items.length, 'Apparel'))
   }
 })
