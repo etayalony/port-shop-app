@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { listProducts, sortProducts, normalizeSort, DEFAULT_SORT } from './services/catalog/index.js'
+import {
+  listProducts, sortProducts, normalizeSort, DEFAULT_SORT, listCategories, filterByCategory, ALL_CATEGORIES,
+} from './services/catalog/index.js'
 import { getCurrentUser } from './services/profile/index.js'
 import { loadCart, addToCart, itemCount } from './services/cart/index.js'
 import { FREE_SHIPPING_THRESHOLD, money } from './services/pricing/index.js'
@@ -10,6 +12,11 @@ import Cart from './components/Cart.jsx'
 import LiveBadge from './components/LiveBadge.jsx'
 
 const readSort = () => normalizeSort(new URLSearchParams(window.location.search).get('sort'))
+// The category in `?category=`. Unknown or missing values mean All.
+const readCategory = () => {
+  const value = new URLSearchParams(window.location.search).get('category')
+  return listCategories().includes(value) ? value : ALL_CATEGORIES
+}
 
 export default function App() {
   const user = getCurrentUser()
@@ -31,6 +38,22 @@ export default function App() {
     else url.searchParams.set('sort', value)
     window.history.replaceState(null, '', url)
     setSort(value)
+  }
+
+  const [category, setCategory] = useState(readCategory)
+
+  useEffect(() => {
+    const onPopState = () => setCategory(readCategory())
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const selectCategory = (next) => {
+    const url = new URL(window.location.href)
+    if (next === ALL_CATEGORIES) url.searchParams.delete('category')
+    else url.searchParams.set('category', next)
+    window.history.replaceState(null, '', url)
+    setCategory(next)
   }
 
   return (
@@ -60,7 +83,10 @@ export default function App() {
       </p>
       <main className="layout">
         <ProductGrid
-          products={sortProducts(listProducts(), sort)}
+          products={sortProducts(filterByCategory(category), sort)}
+          categories={[ALL_CATEGORIES, ...listCategories()]}
+          category={category}
+          onCategory={selectCategory}
           sort={sort}
           onSortChange={changeSort}
           onAdd={(id) => setCart((c) => addToCart(c, id))}

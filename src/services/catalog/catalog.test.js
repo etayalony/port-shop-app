@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  listProducts, getProduct, listCategories, productImage, productImageAlt, PLACEHOLDER_IMAGE,
+  listProducts, getProduct, listCategories, filterByCategory, ALL_CATEGORIES, productImage, productImageAlt, PLACEHOLDER_IMAGE,
   sortProducts, normalizeSort, SORT_OPTIONS, DEFAULT_SORT,
 } from './index.js'
 
@@ -127,4 +127,37 @@ test('sortProducts orders the real catalog by price in both directions', () => {
   assert.deepEqual(asc, [...asc].sort((a, b) => a - b))
   assert.deepEqual(desc, [...asc].reverse())
   assert.equal(asc.length, 16)
+})
+
+test('filterByCategory returns only the products of each category', () => {
+  const cats = listCategories()
+  assert.ok(cats.length > 1)
+  for (const category of cats) {
+    const result = filterByCategory(category)
+    assert.ok(result.length > 0, `${category} has products`)
+    assert.ok(result.every((p) => p.category === category))
+    assert.equal(result.length, listProducts().filter((p) => p.category === category).length)
+  }
+})
+
+test('the categories together cover all 16 products exactly once', () => {
+  const ids = listCategories().flatMap((c) => filterByCategory(c).map((p) => p.id))
+  assert.equal(ids.length, 16)
+  assert.equal(new Set(ids).size, 16)
+})
+
+test('filterByCategory with All, nothing or an unknown category returns every product', () => {
+  assert.equal(filterByCategory(ALL_CATEGORIES).length, 16)
+  assert.deepEqual(filterByCategory(ALL_CATEGORIES), listProducts())
+  assert.deepEqual(filterByCategory(undefined), listProducts())
+  assert.deepEqual(filterByCategory('Nope'), listProducts())
+})
+
+test('filterByCategory keeps the order of its input, so it combines with a sort', () => {
+  const sorted = [...listProducts()].sort((a, b) => b.price - a.price)
+  for (const category of [ALL_CATEGORIES, ...listCategories()]) {
+    const result = filterByCategory(category, sorted)
+    const expected = category === ALL_CATEGORIES ? sorted : sorted.filter((p) => p.category === category)
+    assert.deepEqual(result.map((p) => p.id), expected.map((p) => p.id))
+  }
 })

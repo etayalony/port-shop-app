@@ -17,12 +17,25 @@ const CATEGORY_HUE = {
   Accessories: 'brown',
 }
 
-export default function ProductGrid({ products, sort, onSortChange, onAdd }) {
+export default function ProductGrid({ products, categories, category, onCategory, sort, onSortChange, onAdd }) {
   return (
     <section>
       <div className="section-head">
         <h2>Products</h2>
         <p>{products.length} items</p>
+      </div>
+      <div className="chips" role="group" aria-label="Filter by category">
+        {categories.map((c) => (
+          <Button
+            key={c}
+            size="small"
+            variant={c === category ? 'contained' : 'outlined'}
+            aria-pressed={c === category}
+            onClick={() => onCategory(c)}
+          >
+            {c}
+          </Button>
+        ))}
       </div>
       <div className="sort-bar">
         <label htmlFor="sort-select">Sort by</label>
