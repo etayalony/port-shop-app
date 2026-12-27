@@ -1,4 +1,4 @@
-import { setQty } from '../services/cart/index.js'
+import { setQty, canAddMore, MAX_QTY_PER_PRODUCT } from '../services/cart/index.js'
 import {
   lineItems,
   subtotal,
@@ -20,8 +20,11 @@ export default function Cart({ cart, setCart }) {
     <aside className="ds-card cart" id="cart">
       <h2>Your cart</h2>
       {items.length === 0 && <p className="cart-empty">Your cart is empty.</p>}
-      {items.map(({ product, qty, total: lineTotal }) => (
-        <div className="line" key={product.id}>
+      {items.map(({ product, qty, total: lineTotal }) => {
+        const atLimit = !canAddMore(cart, product.id)
+        return (
+        <div className="line-group" key={product.id}>
+        <div className="line">
           <span className="line-name">
             <ProductImage product={product} className="thumb" />
             <span>{product.name}</span>
@@ -31,13 +34,20 @@ export default function Cart({ cart, setCart }) {
               −
             </Button>
             {qty}
-            <Button size="small" iconOnly aria-label={`Add one ${product.name}`} onClick={() => setCart(setQty(cart, product.id, qty + 1))}>
+            <Button size="small" iconOnly disabled={atLimit} aria-describedby={atLimit ? `limit-${product.id}` : undefined} aria-label={`Add one ${product.name}`} onClick={() => setCart(setQty(cart, product.id, qty + 1))}>
               +
             </Button>
           </span>
           <span>{money(lineTotal)}</span>
         </div>
-      ))}
+        {atLimit && (
+          <p className="qty-limit" id={`limit-${product.id}`}>
+            Maximum {MAX_QTY_PER_PRODUCT} per product
+          </p>
+        )}
+        </div>
+        )
+      })}
       {items.length > 0 && (
         <div className={`shipping-tracker${unlocked ? ' unlocked' : ''}`}>
           <p className="shipping-tracker-text">
