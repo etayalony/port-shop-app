@@ -3,12 +3,14 @@ import {
   sortProducts, normalizeSort, DEFAULT_SORT, listCategories, filterByCategory, ALL_CATEGORIES,
 } from './services/catalog/index.js'
 import { getCurrentUser } from './services/profile/index.js'
+import { getProduct } from './services/catalog/index.js'
 import { loadCart, addToCart, itemCount } from './services/cart/index.js'
 import { FREE_SHIPPING_THRESHOLD, money } from './services/pricing/index.js'
 import PortGlyph from './design/PortGlyph.jsx'
 import Button from './design/Button.jsx'
 import ProductGrid from './components/ProductGrid.jsx'
 import Cart from './components/Cart.jsx'
+import BuyNowCheckout from './components/BuyNowCheckout.jsx'
 import LiveBadge from './components/LiveBadge.jsx'
 
 const readSort = () => normalizeSort(new URLSearchParams(window.location.search).get('sort'))
@@ -23,6 +25,7 @@ export default function App() {
   const [cart, setCart] = useState(loadCart)
   const [promoCodes, setPromoCodes] = useState([])
   const count = itemCount(cart)
+  const [buyNowId, setBuyNowId] = useState(null)
   const [sort, setSort] = useState(readSort)
 
   useEffect(() => {
@@ -56,6 +59,10 @@ export default function App() {
     setCategory(next)
   }
 
+  const buyNow = (id) => {
+    if (getProduct(id)) setBuyNowId(id)
+  }
+
   return (
     <div className="app">
       <header className="header">
@@ -81,6 +88,16 @@ export default function App() {
       <p className="promo">
         Free shipping on orders over <strong>{money(FREE_SHIPPING_THRESHOLD)}</strong>
       </p>
+      {buyNowId !== null ? (
+        <main className="buy-now-layout">
+          <BuyNowCheckout
+            productId={buyNowId}
+            promoCodes={promoCodes}
+            setPromoCodes={setPromoCodes}
+            onBack={() => setBuyNowId(null)}
+          />
+        </main>
+      ) : (
       <main className="layout">
         <ProductGrid
           products={sortProducts(filterByCategory(category), sort)}
@@ -90,9 +107,11 @@ export default function App() {
           sort={sort}
           onSortChange={changeSort}
           onAdd={(id) => setCart((c) => addToCart(c, id))}
+          onBuyNow={buyNow}
         />
         <Cart cart={cart} setCart={setCart} promoCodes={promoCodes} setPromoCodes={setPromoCodes} />
       </main>
+      )}
     </div>
   )
 }
