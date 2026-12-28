@@ -17,7 +17,7 @@ const CATEGORY_HUE = {
   Accessories: 'brown',
 }
 
-export default function ProductGrid({ products, categories, category, onCategory, sort, onSortChange, onAdd }) {
+export default function ProductGrid({ products, categories, category, onCategory, sort, onSortChange, onAdd, onBuyNow }) {
   return (
     <section>
       <div className="section-head">
@@ -56,9 +56,14 @@ export default function ProductGrid({ products, categories, category, onCategory
                 <h3 title={p.name}>{p.name}</h3>
                 <p className="price">{money(p.price)}</p>
               </div>
-              <Button variant="contained" onClick={() => onAdd(p.id)}>
-                Add to cart
-              </Button>
+              <div className="card-actions">
+                <Button variant="contained" onClick={() => onAdd(p.id)}>
+                  Add to cart
+                </Button>
+                <Button onClick={() => onBuyNow(p.id)}>
+                  Buy now
+                </Button>
+              </div>
             </article>
           )
         })}
